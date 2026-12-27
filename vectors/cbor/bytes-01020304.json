@@ -1,0 +1,9 @@
+{
+  "_comment": "Shared contract: the Gleam codec must pass every vector in this directory. 共享契约：Gleam 编解码实现必须全部通过本目录向量。",
+  "description": "byte string h'01020304'",
+  "decoded": {
+    "$bytes": "01020304"
+  },
+  "hex": "4401020304",
+  "valid": true
+}

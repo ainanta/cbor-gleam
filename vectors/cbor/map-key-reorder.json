@@ -1,0 +1,12 @@
+{
+  "_comment": "Shared contract: the Gleam codec must pass every vector in this directory. 共享契约：Gleam 编解码实现必须全部通过本目录向量。",
+  "description": "same map as map-simple with input keys reversed {\"b\": [2, 3], \"a\": 1}; encoder must reorder, hex identical",
+  "decoded": {
+    "$map": [
+      ["b", [2, 3]],
+      ["a", 1]
+    ]
+  },
+  "hex": "a26161016162820203",
+  "valid": true
+}

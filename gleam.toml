@@ -1,0 +1,17 @@
+name = "cbor_gleam"
+version = "0.1.0"
+description = "A strict, deterministic CBOR codec for Gleam. It accepts only RFC 7049 canonical encoding — shortest forms, definite lengths, and length-first map keys — and rejects everything else."
+licences = ["BSD-3-Clause"]
+
+[repository]
+type = "github"
+user = "ainanta"
+repo = "cbor-gleam"
+
+[dependencies]
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+
+[dev_dependencies]
+gleeunit = ">= 1.0.0 and < 2.0.0"
+simplifile = ">= 2.7.0 and < 3.0.0"
+gleam_json = ">= 3.1.0 and < 4.0.0"
