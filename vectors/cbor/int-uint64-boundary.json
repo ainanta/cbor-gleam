@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared contract: the Gleam codec must pass every vector in this directory. 共享契约：Gleam 编解码实现必须全部通过本目录向量。",
+  "_comment": "Shared contract: the Gleam codec must pass every vector in this directory.",
   "description": "4294967296, smallest uint needing an 8-byte argument",
   "decoded": 4294967296,
   "hex": "1b0000000100000000",

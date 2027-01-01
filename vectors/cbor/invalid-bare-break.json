@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared contract: the Gleam codec must pass every vector in this directory. 共享契约：Gleam 编解码实现必须全部通过本目录向量。",
+  "_comment": "Shared contract: the Gleam codec must pass every vector in this directory.",
   "description": "bare break byte 0xff outside any indefinite item is not well-formed",
   "hex": "ff",
   "valid": false,

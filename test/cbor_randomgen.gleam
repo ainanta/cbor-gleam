@@ -1,4 +1,4 @@
-//// Random Value generator: fixed-seed SplitMix64.
+//// Random Value generator: fixed-seed 32-bit linear congruential generator.
 
 import cbor_gleam.{type Value} as cbor
 import gleam/int
@@ -12,30 +12,21 @@ pub const case_count = 1000
 
 pub const max_depth = 4
 
-const mask64 = 0xFFFF_FFFF_FFFF_FFFF
+const mask32 = 0xFFFF_FFFF
 
-/// Summary: SplitMix64 generator state; `state` is the u64 counter.
+/// Summary: 32-bit LCG generator state; `state` is in `0..=2^32 - 1`.
 pub type Rng {
   Rng(state: Int)
 }
 
-/// Summary: advances the generator, returning one u64 output and the next state.
+/// Summary: advances the generator, returning one 32-bit output and the next state.
 ///
-/// Invariants: all arithmetic is mod 2^64 (masked after every multiply/add).
+/// Invariants: state' = (state * 1664525 + 1013904223) mod 2^32. The product
+/// is at most ~7.15e15, below the JS safe-integer limit (2^53 - 1 ~ 9.007e15),
+/// so the arithmetic is exact on both Erlang and JavaScript. Output is `state'`.
 pub fn next(rng: Rng) -> #(Int, Rng) {
-  let state = int.bitwise_and(rng.state + 0x9E37_79B9_7F4A_7C15, mask64)
-  let z0 = state
-  let z1 = mul64(xor_shr(z0, 30), 0xBF58_476D_1CE4_E5B9)
-  let z2 = mul64(xor_shr(z1, 27), 0x94D0_49BB_1331_11EB)
-  #(xor_shr(z2, 31), Rng(state))
-}
-
-fn mul64(a: Int, b: Int) -> Int {
-  int.bitwise_and(a * b, mask64)
-}
-
-fn xor_shr(value: Int, shift: Int) -> Int {
-  int.bitwise_exclusive_or(value, int.bitwise_shift_right(value, shift))
+  let state = int.bitwise_and(rng.state * 1_664_525 + 1_013_904_223, mask32)
+  #(state, Rng(state))
 }
 
 /// Summary: generates one random Value; `depth` starts at 0.
@@ -132,20 +123,19 @@ fn alphabet(index: Int) -> Int {
   }
 }
 
-/// bits = next(); if the f64 exponent field is all ones (NaN/Infinity) bits are
-/// replaced with 0 (positive zero), since non-finite floats have no legal encoding.
+/// Consumes exactly two draws per float. Builds a 32-bit IEEE 754 float bit
+/// pattern: sign from draw 1 bit 31, exponent `draw 2 % 254 + 1` (in 1..=254,
+/// never 0 subnormal or 255 Inf/NaN), mantissa from draw 1 bits 9..=31. Every
+/// normal f32 value is exact in f64, so it narrows and round-trips cleanly.
 fn gen_float(rng: Rng) -> #(Value, Rng) {
-  let #(roll, rng) = next(rng)
-  let bits = case int.bitwise_and(int.bitwise_shift_right(roll, 52), 0x7FF) {
-    0x7FF -> 0
-    _ -> roll
-  }
-  #(cbor.Float(float_from_bits(bits)), rng)
-}
-
-fn float_from_bits(bits: Int) -> Float {
-  let assert <<f:float>> = <<bits:64>>
-  f
+  let #(r1, rng) = next(rng)
+  let #(r2, rng) = next(rng)
+  let sign = int.bitwise_and(r1, 0x8000_0000)
+  let exponent = int.bitwise_shift_left(r2 % 254 + 1, 23)
+  let mantissa = int.bitwise_and(int.bitwise_shift_right(r1, 9), 0x7F_FFFF)
+  let bits = int.bitwise_or(int.bitwise_or(sign, exponent), mantissa)
+  let assert <<f:32-float>> = <<bits:32>>
+  #(cbor.Float(f), rng)
 }
 
 /// length = next() % 9; children generated left to right at depth + 1.

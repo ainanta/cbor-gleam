@@ -6,7 +6,7 @@ import cbor_vectors
 
 fn must_reject_decode(hex: String) -> cbor.CborError {
   let assert Ok(bytes) = cbor_vectors.hex_decode(hex)
-  case cbor.decode(bytes) {
+  case cbor.decode_strict(bytes) {
     Ok(_) -> panic as { "expected rejection: " <> hex }
     Error(error) -> error
   }
@@ -73,7 +73,7 @@ pub fn decode_rejects_deep_nesting_test() {
   // 129 nested one-element arrays exceed the depth limit of 128.
   let assert Ok(deep) =
     cbor_vectors.hex_decode(string_repeat("81", 129) <> "00")
-  assert cbor.decode(deep) == Error(cbor.DepthLimitExceeded)
+  assert cbor.decode_strict(deep) == Error(cbor.DepthLimitExceeded)
 }
 
 fn string_repeat(unit: String, times: Int) -> String {
@@ -145,4 +145,16 @@ pub fn encode_sorts_map_keys_length_first_test() {
     ])
   assert cbor_vectors.hex_encode(cbor.encode(value))
     == "a50a002002186401617a0362616104"
+}
+
+@target(erlang)
+pub fn uint64_max_decodes_on_erlang_test() {
+  let assert Ok(bytes) = cbor_vectors.hex_decode("1bffffffffffffffff")
+  assert cbor.decode(bytes) == Ok(cbor.Uint(0xFFFF_FFFF_FFFF_FFFF))
+}
+
+@target(javascript)
+pub fn uint64_max_rejected_above_safe_range_on_javascript_test() {
+  let assert Ok(bytes) = cbor_vectors.hex_decode("1bffffffffffffffff")
+  assert cbor.decode(bytes) == Error(cbor.IntegerOutOfRange)
 }

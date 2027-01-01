@@ -95,7 +95,7 @@ pub fn json_data_from_dynamic(data: Dynamic) -> Result(JsonData, Nil) {
     "Float" -> as_result(decode.run(data, decode.float), JFloat)
     "String" -> as_result(decode.run(data, decode.string), JText)
     "Bool" -> as_result(decode.run(data, decode.bool), JBool)
-    "List" -> {
+    "List" | "Array" -> {
       use items <- result.try(
         decode.run(data, decode.list(decode.dynamic))
         |> result.replace_error(Nil),
@@ -103,7 +103,7 @@ pub fn json_data_from_dynamic(data: Dynamic) -> Result(JsonData, Nil) {
       use converted <- result.try(list.try_map(items, json_data_from_dynamic))
       Ok(JArray(converted))
     }
-    "Dict" -> {
+    "Dict" | "Object" -> {
       use entries <- result.try(
         decode.run(data, decode.dict(decode.string, decode.dynamic))
         |> result.replace_error(Nil),

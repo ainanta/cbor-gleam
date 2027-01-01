@@ -1,6 +1,6 @@
 name = "cbor_gleam"
-version = "0.1.0"
-description = "A strict, deterministic CBOR codec for Gleam. It accepts only RFC 7049 canonical encoding — shortest forms, definite lengths, and length-first map keys — and rejects everything else."
+version = "1.0.0"
+description = "A pure Gleam CBOR codec supporting general RFC 8949 decoding and strict RFC 7049 canonical mode, on Erlang and JavaScript."
 licences = ["BSD-3-Clause"]
 
 [repository]
